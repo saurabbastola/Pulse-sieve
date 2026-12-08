@@ -90,9 +90,13 @@ Storage reduction is capped by the event fraction: only about 13–19% of frames
 ![throughput vs p99](results/burst/throughput_vs_p99.png)
 
 ### What I found out
-- **The cascade is what delivers burst resilience.** Single-stage Tier-2 saturates at about 950 FPS. Under 5x bursts, both cascade modes cut p99 by about 97% (261 ms → ~6.5 ms).
-- **Dynamic micro-batching does not help at this routing rate. It costs about 5 ms of p99.** Only about 1.5% of frames are uncertain, so batches average 1.1–1.2 frames, and each uncertain frame waits out `max_wait_ms`. Batching pays off when Tier-2 load is high: a lower entropy threshold, a more expensive verifier, or a slower device. Try `--max-wait-ms 0` or a lower `--entropy-threshold` to explore this.
-- **OOD multi-rings are *not* sent to the uncertainty zone.** Tier-1 confidently saves 99% of them. In the UMAP they sit inside the "event" manifold rather than along the routing boundary. Streak-only artifacts have higher Tier-1 entropy (13% are routed), but Tier-2 never saw that class and keeps about 90% of them. The router errs toward keeping data, not discarding it, but it does not identify novel artifacts.
+- **The two-tier cascade carries burst resilience, not micro-batching.** Single-stage Tier-2 hits saturation around 950 FPS and balloons to 261 ms p99 latency under 5x bursts. Routing confident background/noise frames out early via the INT8 gatekeeper keeps p99 around ~6.5 ms across both cascade modes—a ~97% tail-latency drop during bursts.
+
+- **Micro-batching adds latency when Tier-2 utilization is low.** With only ~1.5% of frames crossing the 0.5-bit entropy threshold, micro-batches stay small (average 1.1–1.2 frames) while uncertain frames wait up to `max_wait_ms`, adding roughly 5 ms to p99. Batching only pays off once Tier-2 is heavily loaded—try `--max-wait-ms 0`, a `--entropy-threshold`, a heavier verifier, or slower hardware.
+
+- **OOD multi-rings bypass the uncertainty zone; streak artifacts get kept by default.** Tier-1 passes ~99% of unseen multi-ring events straight through because they land inside the event manifold in embedding space rather than near the decision boundary. Streak-only non-events trigger higher Tier-1 entropy (~13% routed), and because Tier-2 never saw that class, ~90% are retained—making the cascade conservative on recall, though unable to distinguish novel artifacts on its own.
+
+
 
 ![UMAP](results/umap_routing.png)
 ![SNR sweep](results/snr_sweep.png)

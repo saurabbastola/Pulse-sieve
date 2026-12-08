@@ -6,3 +6,4 @@ artifacts/
 runs/
 results/burst/runs/
 .ipynb_checkpoints/
+.claude/
