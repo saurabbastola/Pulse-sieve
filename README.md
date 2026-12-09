@@ -1,4 +1,4 @@
-# pulse-sieve: Adaptive Two-Tier Edge Inference & Data Reduction for High-Rate Scientific Imaging
+# Pulse-sieve: Adaptive Two-Tier Edge Inference & Data Reduction for High-Rate Scientific Imaging
 
 ## Abstract & Motivation
 Modern high-speed scientific cameras, automated sky-survey telescopes and electron microscopes can capture thousands of frames per second, which adds up to terabytes of raw imagery per session. In practice most of these frames contain only empty background or stochastic shot noise, and only a small fraction capture transient structural events. Storing every raw frame creates severe disk I/O bottlenecks. Running a high-capacity neural network synchronously on every frame breaks real-time latency budgets during acquisition bursts.
